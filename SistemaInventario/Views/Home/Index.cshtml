@@ -1,8 +1,175 @@
-@{
+﻿@{
     ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">�Bienvenido al Sistema de Inventario mi castrocita!</h1>
-    <p>El proyecto est� funcionando correctamente.</p>
+<div class="container">
+    <div class="text-center mt-5 mb-5">
+        <h1 class="display-3">📦 Sistema de Gestión de Inventario</h1>
+        <p class="lead text-muted">Administra tus productos y categorías de manera eficiente</p>
+    </div>
+
+    @if (User.Identity.IsAuthenticated)
+    {
+        <div class="row g-4 mt-4">
+            <!--  Productos -->
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100 border-primary">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <i class="display-1">📦</i>
+                        </div>
+                        <h3 class="card-title">Productos</h3>
+                        <p class="card-text text-muted">
+                            Gestiona tu inventario de productos. Ver, crear, editar y eliminar productos.
+                        </p>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Productos" asp-action="Index" class="btn btn-primary">
+                                Ver Productos
+                            </a>
+                            <a asp-controller="Productos" asp-action="Create" class="btn btn-outline-primary">
+                                ➕ Nuevo Producto
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-footer text-muted text-center">
+                        <small>Administración completa de productos</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Categorías -->
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100 border-success">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <i class="display-1">🏷️</i>
+                        </div>
+                        <h3 class="card-title">Categorías</h3>
+                        <p class="card-text text-muted">
+                            Organiza tus productos por categorías. Crea y administra clasificaciones.
+                        </p>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Categorias" asp-action="Index" class="btn btn-success">
+                                Ver Categorías
+                            </a>
+                            <a asp-controller="Categorias" asp-action="Create" class="btn btn-outline-success">
+                                ➕ Nueva Categoría
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-footer text-muted text-center">
+                        <small>Organización por categorías</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Reportes -->
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100 border-info">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <i class="display-1">📊</i>
+                        </div>
+                        <h3 class="card-title">Reportes</h3>
+                        <p class="card-text text-muted">
+                            Dashboard con estadísticas y reportes de inventario en tiempo real.
+                        </p>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Reportes" asp-action="Dashboard" class="btn btn-info text-white">
+                                Ver Dashboard
+                            </a>
+                            <a asp-controller="Reportes" asp-action="StockBajo" class="btn btn-outline-danger">
+                                ⚠️ Stock Bajo
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-footer text-muted text-center">
+                        <small>Análisis y estadísticas</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Accesos rápidos -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h5 class="card-title">🚀 Accesos Rápidos</h5>
+                        <div class="row mt-3">
+                            <div class="col-md-3">
+                                <a asp-controller="Productos" asp-action="ExportarExcel" class="btn btn-success w-100">
+                                    📊 Exportar Excel
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a asp-controller="Productos" asp-action="ExportarPDF" class="btn btn-danger w-100">
+                                    📄 Exportar PDF
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a asp-controller="Categorias" asp-action="Seed" class="btn btn-warning w-100">
+                                    🌱 Datos de Prueba
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a asp-controller="Reportes" asp-action="PorCategoria" class="btn btn-secondary w-100">
+                                    📋 Reporte por Categoría
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        
+        <div class="row mt-5">
+            <div class="col-md-8 offset-md-2">
+                <div class="card shadow">
+                    <div class="card-body text-center p-5">
+                        <h2>👋 ¡Bienvenido!</h2>
+                        <p class="lead mt-3">
+                            Para acceder al sistema de inventario, por favor inicia sesión o crea una cuenta.
+                        </p>
+                        <div class="mt-4">
+                            <a asp-controller="Cuenta" asp-action="Login" class="btn btn-primary btn-lg me-2">
+                                🔐 Iniciar Sesión
+                            </a>
+                            <a asp-controller="Cuenta" asp-action="Registro" class="btn btn-success btn-lg">
+                                📝 Registrarse
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="row mt-5">
+            <div class="col-md-4 text-center">
+                <div class="mb-3">
+                    <i class="display-1">✅</i>
+                </div>
+                <h4>Fácil de usar</h4>
+                <p class="text-muted">Interfaz intuitiva y amigable</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="mb-3">
+                    <i class="display-1">🔒</i>
+                </div>
+                <h4>Seguro</h4>
+                <p class="text-muted">Tus datos protegidos</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="mb-3">
+                    <i class="display-1">📈</i>
+                </div>
+                <h4>Reportes</h4>
+                <p class="text-muted">Estadísticas en tiempo real</p>
+            </div>
+        </div>
+    }
 </div>

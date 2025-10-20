@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SistemaInventario.Data;
 using SistemaInventario.Models;
+using SistemaInventario.Services;
 
 namespace SistemaInventario.Controllers
 {
+    [Authorize]
     public class ProductosController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -14,13 +17,41 @@ namespace SistemaInventario.Controllers
             _context = context;
         }
 
-        // GET: Productos
-        public async Task<IActionResult> Index()
+        // GET: Productos con búsqueda y filtros
+        public async Task<IActionResult> Index(string buscar, int? categoriaId, string ordenar)
         {
-            var productos = await _context.Productos
-                .Include(p => p.Categoria)
-                .ToListAsync();
-            return View(productos);
+            ViewBag.Categorias = await _context.Categorias.ToListAsync();
+            ViewBag.BuscarActual = buscar;
+            ViewBag.CategoriaActual = categoriaId;
+            ViewBag.OrdenarActual = ordenar;
+
+            var productos = _context.Productos.Include(p => p.Categoria).AsQueryable();
+
+            // Filtro por búsqueda
+            if (!string.IsNullOrEmpty(buscar))
+            {
+                productos = productos.Where(p => p.Nombre.Contains(buscar) ||
+                                                p.Descripcion.Contains(buscar));
+            }
+
+            // Filtro por categoría
+            if (categoriaId.HasValue)
+            {
+                productos = productos.Where(p => p.CategoriaId == categoriaId.Value);
+            }
+
+            // Ordenamiento
+            productos = ordenar switch
+            {
+                "nombre_desc" => productos.OrderByDescending(p => p.Nombre),
+                "precio" => productos.OrderBy(p => p.Precio),
+                "precio_desc" => productos.OrderByDescending(p => p.Precio),
+                "stock" => productos.OrderBy(p => p.Stock),
+                "stock_desc" => productos.OrderByDescending(p => p.Stock),
+                _ => productos.OrderBy(p => p.Nombre)
+            };
+
+            return View(await productos.ToListAsync());
         }
 
         // GET de create
@@ -116,6 +147,44 @@ namespace SistemaInventario.Controllers
         private bool ProductoExists(int id)
         {
             return _context.Productos.Any(e => e.Id == id);
+        }
+    
+    private readonly ExportService _exportService;
+
+        // Actualiza el constructor para incluir ExportService
+        public ProductosController(ApplicationDbContext context, ExportService exportService)
+        {
+            _context = context;
+            _exportService = exportService;
+        }
+
+        // Exporta a Excel
+        public async Task<IActionResult> ExportarExcel()
+        {
+            var productos = await _context.Productos
+                .Include(p => p.Categoria)
+                .OrderBy(p => p.Nombre)
+                .ToListAsync();
+
+            var excelBytes = _exportService.ExportarProductosExcel(productos);
+
+            return File(excelBytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"Productos_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
+        }
+
+        // Exporta a PDF
+        public async Task<IActionResult> ExportarPDF()
+        {
+            var productos = await _context.Productos
+                .Include(p => p.Categoria)
+                .OrderBy(p => p.Nombre)
+                .ToListAsync();
+
+            var pdfBytes = _exportService.ExportarProductosPDF(productos);
+
+            return File(pdfBytes, "application/pdf",
+                $"Productos_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
         }
     }
 }

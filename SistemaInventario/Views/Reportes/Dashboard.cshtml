@@ -1,0 +1,154 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">📊 Dashboard - Reportes</h1>
+
+    <!-- Tarjetas de estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Productos</h5>
+                    <h2 class="display-4">@ViewBag.TotalProductos</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Categorías</h5>
+                    <h2 class="display-4">@ViewBag.TotalCategorias</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Valor Inventario</h5>
+                    <h2 class="display-6">$@ViewBag.ValorInventario.ToString("N2")</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h5 class="card-title">Stock Bajo</h5>
+                    <h2 class="display-4">@ViewBag.ProductosBajoStock</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Productos con stock bajo -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">⚠️ Productos con Stock Bajo (≤10)</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.ListaBajoStock.Count > 0)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Categoría</th>
+                                        <th>Stock</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var producto in ViewBag.ListaBajoStock)
+                                    {
+                                        <tr>
+                                            <td>@producto.Nombre</td>
+                                            <td>@producto.Categoria?.Nombre</td>
+                                            <td>
+                                                <span class="badge bg-danger">@producto.Stock</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <a asp-action="StockBajo" class="btn btn-sm btn-danger">Ver reporte completo</a>
+                    }
+                    else
+                    {
+                        <p class="text-success">✅ Todos los productos tienen stock suficiente</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Productos más caros -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">💰 Top 5 Productos Más Caros</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Precio</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var producto in ViewBag.ProductosCaros)
+                                {
+                                    <tr>
+                                        <td>@producto.Nombre</td>
+                                        <td>@producto.Categoria?.Nombre</td>
+                                        <td><strong>$@producto.Precio.ToString("N2")</strong></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Productos por categoría -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">📦 Resumen por Categoría</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Categoría</th>
+                                    <th>Cantidad de Productos</th>
+                                    <th>Valor Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in ViewBag.ProductosPorCategoria)
+                                {
+                                    <tr>
+                                        <td><strong>@item.Categoria</strong></td>
+                                        <td>@item.Cantidad productos</td>
+                                        <td>$@item.ValorTotal.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <a asp-action="PorCategoria" class="btn btn-sm btn-info">Ver reporte detallado</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
